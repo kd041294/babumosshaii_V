@@ -284,13 +284,15 @@ function getEventReviewMedias()
          * 🔧 Clean NULL values from JSON arrays
          */
         foreach ($results as &$row) {
-            $row['images'] = array_values(
-                array_filter(json_decode($row['images'], true))
-            );
+            $images = is_string($row['images'])
+                ? json_decode($row['images'], true)
+                : $row['images'];
+            $videos = is_string($row['videos'])
+                ? json_decode($row['videos'], true)
+                : $row['videos'];
 
-            $row['videos'] = array_values(
-                array_filter(json_decode($row['videos'], true))
-            );
+            $row['images'] = array_values(array_filter((array)$images));
+            $row['videos'] = array_values(array_filter((array)$videos));
         }
 
         return $results;

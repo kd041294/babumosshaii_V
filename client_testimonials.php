@@ -104,6 +104,7 @@ $mediaRes = getEventReviewMedias();
                     /* Remove null entries coming from CASE WHEN */
                     $images = array_values(array_filter((array)$images));
                     $videos = array_values(array_filter((array)$videos));
+                    $modalId = 'reviewMediaModal' . (int)$event['_review_id'];
                     ?>
 
                     <div class="col-lg-6">
@@ -141,52 +142,76 @@ $mediaRes = getEventReviewMedias();
                                     </div>
                                 <?php endif; ?>
 
-                                <!-- Images -->
-                                <?php if (!empty($images)) : ?>
-                                    <div class="mb-4">
-                                        <div class="section-title">📸 Event Photos</div>
-                                        <div class="row g-2">
-                                            <?php foreach ($images as $img) : ?>
-                                                <div class="col-4">
-                                                    <img src="<?= htmlspecialchars($img['url']) ?>" class="media-thumb">
-                                                </div>
-                                            <?php endforeach; ?>
-                                        </div>
-                                    </div>
-                                <?php endif; ?>
-
-                                <!-- Videos -->
-                                <?php if (!empty($videos)) : ?>
-                                    <div>
-                                        <div class="section-title">🎥 Event Videos</div>
-                                        <div class="row g-3">
-                                            <?php foreach ($videos as $video) : ?>
-                                                <div class="col-md-6">
-                                                    <iframe
-                                                        class="video-frame"
-                                                        src="<?= htmlspecialchars($video['url']) ?>?rel=0"
-                                                        allow="encrypted-media"
-                                                        allowfullscreen>
-                                                    </iframe>
-                                                </div>
-                                            <?php endforeach; ?>
-                                        </div>
-                                    </div>
-                                <?php endif; ?>
-
-                                <?php if (empty($images) && empty($videos)) : ?>
-                                    <p class="text-muted">No media available.</p>
+                                <?php if (!empty($images) || !empty($videos)) : ?>
+                                    <button
+                                        class="btn btn-outline-primary"
+                                        type="button"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#<?= htmlspecialchars($modalId) ?>">
+                                        View review media
+                                    </button>
                                 <?php endif; ?>
 
                             </div>
                         </div>
                     </div>
 
+                    <?php if (!empty($images) || !empty($videos)) : ?>
+                        <div class="modal fade" id="<?= htmlspecialchars($modalId) ?>" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            <?= htmlspecialchars($event['_client_name']) ?>'s Review Media
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <?php if (!empty($images)) : ?>
+                                            <div class="mb-4">
+                                                <div class="section-title">Event Photos</div>
+                                                <div class="row g-3">
+                                                    <?php foreach ($images as $img) : ?>
+                                                        <div class="col-6 col-md-4">
+                                                            <img
+                                                                src="<?= htmlspecialchars($img['url']) ?>"
+                                                                alt="Client review photo"
+                                                                class="media-thumb">
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+
+                                        <?php if (!empty($videos)) : ?>
+                                            <div>
+                                                <div class="section-title">Event Videos</div>
+                                                <div class="row g-3">
+                                                    <?php foreach ($videos as $video) : ?>
+                                                        <div class="col-12 col-md-6">
+                                                            <iframe
+                                                                class="video-frame"
+                                                                src="<?= htmlspecialchars($video['url']) ?>?rel=0"
+                                                                title="Client review video"
+                                                                allow="encrypted-media"
+                                                                allowfullscreen>
+                                                            </iframe>
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
                 <?php endforeach; ?>
             <?php else : ?>
                 <div class="col">
                     <div class="alert alert-warning text-center">
-                        No client review media found.
+                        No written client reviews found.
                     </div>
                 </div>
             <?php endif; ?>
